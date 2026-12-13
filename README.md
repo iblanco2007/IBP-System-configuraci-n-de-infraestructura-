@@ -1,6 +1,6 @@
 # IBP System — Configuración de infraestructura (Sitio 116)
 
-Scripts y ficheros de configuración del proyecto intermodular de **2.º ASIR** (IES Clara del Rey, curso 2026/2027) de **Iván Blanco Moreno**: diseño, despliegue y validación de la infraestructura completa de una pyme sobre Microsoft Hyper-V (ARM64).
+Scripts y ficheros de configuración del proyecto intermodular de **Iván Blanco Moreno**: diseño, despliegue y validación de la infraestructura completa de una pyme sobre Microsoft Hyper-V (ARM64).
 
 > IBP System S.L. (`ibp-system.com`) es una empresa ficticia. Personas, cuentas y datos son ficticios; dominios e IP son internos del laboratorio. **El repositorio no contiene contraseñas ni claves privadas**: todos los scripts las piden por teclado.
 
