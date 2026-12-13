@@ -1,0 +1,14 @@
+# /etc/systemd/system/firewall.service — router116
+# Carga las reglas de iptables en cada arranque (requisito V11).
+[Unit]
+Description=Cortafuegos perimetral IBP System (iptables)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /etc/systemd/system/firewall.rules
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

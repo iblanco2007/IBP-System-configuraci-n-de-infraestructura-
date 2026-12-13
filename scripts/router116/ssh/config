@@ -1,0 +1,16 @@
+# ~/.ssh/config de ivanb en router116 — segundo salto del bastión
+# Clave propia del bastión: ssh-keygen -t ed25519 -C "ivanb@server116" -f ~/.ssh/id_ed25519_interno
+
+Host server-dmz
+    HostName 10.0.116.1
+    Port 22022
+    User ivanb
+    IdentityFile ~/.ssh/id_ed25519_interno
+    IdentitiesOnly yes
+
+Host server-adds
+    HostName 10.0.116.10
+    Port 22
+    User Administrator
+    IdentityFile ~/.ssh/id_ed25519_interno
+    IdentitiesOnly yes

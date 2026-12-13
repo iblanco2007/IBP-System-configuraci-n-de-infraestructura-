@@ -1,0 +1,16 @@
+; /etc/bind/db.10.116 — zona inversa de la LAN (10.116.0.0/16)
+; Reconstruida a partir de la memoria (figura 52): 10.116.100.15 -> cliente1
+$ORIGIN 116.10.in-addr.arpa.
+$TTL 604800
+
+@   IN  SOA ns1.ibp-system.com. root.ibp-system.com. (
+            2026111701  ; Serial
+            604800      ; Refresh
+            86400       ; Retry
+            2419200     ; Expire
+            604800 )    ; Negative Cache TTL
+
+@   IN  NS  ns1.ibp-system.com.
+
+; Formato <último octeto>.<tercer octeto>
+15.100  IN  PTR cliente1.intranet.ibp-system.com.

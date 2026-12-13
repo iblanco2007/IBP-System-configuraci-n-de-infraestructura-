@@ -1,0 +1,27 @@
+# /etc/netplan/01-network.yaml — router116 (bastión / router perimetral)
+# eth0 = exterior (red del aula), eth1 = DMZ, eth2 = LAN
+# Solo eth0 lleva ruta por defecto: con gateway en varias interfaces el router
+# perdía la salida a Internet (capítulo 8.3).
+# Si el orden de las interfaces cambia (ARM64), fijarlas por MAC con "match".
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    eth0:
+      dhcp4: no
+      addresses: [10.1.150.116/23]
+      nameservers:
+        addresses: [8.8.8.8, 1.1.1.1, 9.9.9.9]
+      routes:
+        - to: default
+          via: 10.1.150.1
+        - to: 10.0.117.0/24      # DMZ del Sitio 117 (Madrid)
+          via: 10.1.150.117
+        - to: 10.0.106.0/24      # DMZ del Sitio 106 (Barcelona)
+          via: 10.1.150.106
+    eth1:
+      dhcp4: no
+      addresses: [10.0.116.253/24]
+    eth2:
+      dhcp4: no
+      addresses: [10.116.0.1/16]

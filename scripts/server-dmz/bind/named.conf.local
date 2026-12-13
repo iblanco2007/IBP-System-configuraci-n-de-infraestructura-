@@ -1,0 +1,74 @@
+// /etc/bind/named.conf.local — server-dmz (BIND9)
+
+// Zona maestra de búsqueda directa 1
+zone "ibp-system.com" {
+    type master;
+    file "/etc/bind/db.ibp-system.com";
+    allow-query { any; };
+    allow-transfer { reliables; };
+};
+
+// Zona maestra de búsqueda directa 2
+zone "intranet.ibp-system.com" {
+    type master;
+    file "/etc/bind/db.intranet.ibp-system.com";
+    allow-query { reliables; };
+    allow-transfer { reliables; };
+};
+
+// Zona maestra de búsqueda inversa (DMZ 10.0.116.0/24)
+zone "116.0.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.0.116";
+    allow-query { reliables; };
+    allow-transfer { none; };
+};
+
+// Zona maestra de búsqueda inversa (Red LAN Clientes)
+zone "116.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.116";
+    allow-query { reliables; };
+    allow-transfer { none; };
+};
+
+// Zona secundaria directa 1 (madrid.ibp-system.com) — Sitio 117
+zone "madrid.ibp-system.com" {
+    type slave;
+    file "/var/cache/bind/db.madrid.ibp-system.com";
+    masters { 10.0.117.1; };
+    masterfile-format text;
+    allow-notify { 10.0.117.1; 10.1.150.117; };
+    allow-query { any; };
+};
+
+// Zona secundaria directa 2 (intranet.madrid.ibp-system.com) — Sitio 117
+zone "intranet.madrid.ibp-system.com" {
+    type slave;
+    file "/var/cache/bind/db.intranet.madrid.ibp-system.com";
+    masters { 10.0.117.1; };
+    masterfile-format text;
+    allow-notify { 10.0.117.1; 10.1.150.117; };
+    allow-query { reliables; };
+};
+
+// Zona secundaria directa 3 (barcelona.ibp-system.com) — Sitio 106
+zone "barcelona.ibp-system.com" {
+    type slave;
+    file "/var/cache/bind/db.barcelona.ibp-system.com";
+    masters { 10.0.106.1; };
+};
+
+// Zona secundaria directa 4 (intranet.barcelona.ibp-system.com) — Sitio 106
+zone "intranet.barcelona.ibp-system.com" {
+    type slave;
+    file "/var/cache/bind/db.intranet.barcelona.ibp-system.com";
+    masters { 10.0.106.1; };
+};
+
+// Zona Windows ADDS y DNS (10.0.116.10): reenvío condicional a dc-dmz
+zone "ad.ibp-system.com" {
+    type forward;
+    forward only;
+    forwarders { 10.0.116.10; };
+};

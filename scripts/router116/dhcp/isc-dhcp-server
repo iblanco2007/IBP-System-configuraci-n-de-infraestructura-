@@ -1,0 +1,4 @@
+# /etc/default/isc-dhcp-server — router116
+# El servicio solo atiende la DMZ (eth1) y la LAN (eth2).
+INTERFACESv4="eth1 eth2"
+INTERFACESv6=""

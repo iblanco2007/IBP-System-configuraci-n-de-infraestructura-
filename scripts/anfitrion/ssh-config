@@ -1,0 +1,12 @@
+# %USERPROFILE%\.ssh\config del anfitrión (Windows 11) — primer salto
+# Clave del administrador:
+#   ssh-keygen -t ed25519 -C "ivanb@10.1.150.116" -f "%USERPROFILE%\.ssh\id_ed25519_bastion"
+# Copia de la clave pública al bastión (desde cmd):
+#   type "%USERPROFILE%\.ssh\id_ed25519_bastion.pub" | ssh ivanb@10.1.150.116 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+
+Host servidor-trabajo servidor-top
+    HostName 10.1.150.116
+    Port 22022
+    User ivanb
+    IdentityFile ~/.ssh/id_ed25519_bastion
+    IdentitiesOnly yes

@@ -1,0 +1,119 @@
+#!/bin/bash
+# /etc/systemd/system/firewall.rules — router116
+# Cortafuegos perimetral de IBP System (Sitio 116). Lo carga firewall.service
+# en cada arranque (requisito V11).
+#
+# Política: DROP en INPUT y FORWARD, OUTPUT abierto. Desde fuera solo entra
+# lo que se publica con DNAT hacia server-dmz (10.0.116.1).
+
+EXT=eth0            # Red del aula / "Internet"  10.1.150.116/23
+DMZ=eth1            # DMZ                         10.0.116.253/24
+LAN=eth2            # LAN                         10.116.0.1/16
+DNS=10.0.116.1      # server-dmz (BIND9)
+WEB=10.0.116.1      # server-dmz (Apache, ProFTPD, Oracle, Nagios)
+DC=10.0.116.10      # dc-dmz (Active Directory + DNS de AD)
+
+# Activar el reenvío de paquetes
+echo 1 > /proc/sys/net/ipv4/ip_forward
+
+# Limpiar reglas anteriores
+iptables -F
+iptables -X
+iptables -t nat -F
+iptables -t nat -X
+
+# Políticas por defecto
+iptables -P INPUT DROP
+iptables -P OUTPUT ACCEPT
+iptables -P FORWARD DROP
+
+# Regla NAT para enmascarar las IP de las redes internas
+iptables -t nat -A POSTROUTING -o $EXT -j MASQUERADE
+
+# Tráfico de la interfaz loopback
+iptables -A INPUT -i lo -j ACCEPT
+
+# Ping (ICMP) para diagnóstico
+iptables -A INPUT -p icmp -j ACCEPT
+iptables -A FORWARD -p icmp -j ACCEPT
+
+# SSH administrativo del bastión (puerto 22022, solo clave; ver sshd)
+iptables -A INPUT -p tcp --dport 22022 -j ACCEPT
+
+# Respuestas a tráfico permitido previamente
+iptables -A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+
+# Peticiones DHCP desde la LAN y la DMZ
+iptables -A INPUT -i $LAN -p udp --dport 67 --sport 68 -j ACCEPT
+iptables -A INPUT -i $DMZ -p udp --dport 67 --sport 68 -j ACCEPT
+
+# Tráfico saliente originado en las redes internas
+iptables -A FORWARD -i $LAN -o $EXT -j ACCEPT
+iptables -A FORWARD -i $DMZ -o $EXT -j ACCEPT
+
+# Segundo salto del bastión: router116 -> servidores de la DMZ
+# (tráfico OUTPUT, ya permitido por la política)
+
+# ---------------------------------------------------------------------------
+# DNS (BIND9 en server-dmz)
+# ---------------------------------------------------------------------------
+# Consultas DNS desde la red pública y desde la LAN. Las de la LAN dirigidas
+# al controlador de dominio no se redirigen, para que los clientes del
+# dominio hablen directamente con su DNS.
+iptables -t nat -A PREROUTING -i $EXT -p udp --dport 53 -j DNAT --to-destination $DNS
+iptables -t nat -A PREROUTING -i $LAN -p udp --dport 53 ! -d $DC -j DNAT --to-destination $DNS
+
+# Transferencias de zona (TCP 53) para la réplica entre sitios
+iptables -t nat -A PREROUTING -i $EXT -p tcp --dport 53 -j DNAT --to-destination $DNS
+iptables -A FORWARD -p udp --dport 53 -j ACCEPT
+iptables -A FORWARD -p tcp --dport 53 -j ACCEPT
+
+# ---------------------------------------------------------------------------
+# Web comercial (80/443), intranet (8080) y consola Nagios (/nagios por 443)
+# ---------------------------------------------------------------------------
+iptables -t nat -A PREROUTING -i $EXT -p tcp -m multiport --dports 80,443,8080 -j DNAT --to-destination $WEB
+iptables -t nat -A PREROUTING -i $LAN -p tcp -m multiport --dports 80,443,8080 -j DNAT --to-destination $WEB
+iptables -A FORWARD -p tcp -m multiport --dports 80,443,8080 -j ACCEPT
+
+# ---------------------------------------------------------------------------
+# FTP (ProFTPD): control 21 y VirtualHost 2121 + rango pasivo
+# ---------------------------------------------------------------------------
+iptables -t nat -A PREROUTING -i $EXT -p tcp -m multiport --dports 21,2121 -j DNAT --to-destination $WEB
+iptables -t nat -A PREROUTING -i $EXT -p tcp --dport 49152:65534 -j DNAT --to-destination $WEB
+iptables -t nat -A PREROUTING -i $LAN -p tcp -m multiport --dports 21,2121 -j DNAT --to-destination $WEB
+iptables -t nat -A PREROUTING -i $LAN -p tcp --dport 49152:65534 -j DNAT --to-destination $WEB
+iptables -A FORWARD -p tcp -d $WEB -m multiport --dports 21,2121 -j ACCEPT
+iptables -A FORWARD -p tcp -d $WEB --dport 49152:65534 -j ACCEPT
+# MASQUERADE hacia server-dmz necesario para el modo pasivo a través del DNAT.
+# Efecto secundario: ProFTPD ve 10.0.116.253 como origen (capítulo 16).
+iptables -t nat -A POSTROUTING -d $WEB -p tcp -m multiport --dports 21,2121,49152:65534 -j MASQUERADE
+# PENDIENTE (cap. 24): reducir el rango pasivo (p. ej. 50000-50100); el actual
+# se solapa con el RPC dinámico de Active Directory (49152-65535).
+
+# ---------------------------------------------------------------------------
+# Oracle Net Listener (tarea 11)
+# ---------------------------------------------------------------------------
+iptables -t nat -A PREROUTING -i $EXT -p tcp --dport 1521 -j DNAT --to-destination $WEB:1521
+iptables -A FORWARD -p tcp -d $WEB --dport 1521 -j ACCEPT
+# PENDIENTE (cap. 24, riesgo R03): limitar el 1521 por origen.
+
+# ---------------------------------------------------------------------------
+# Active Directory (dc-dmz): la LAN necesita DNS, Kerberos, LDAP, LDAPS,
+# SMB, RPC Endpoint Mapper y el rango dinámico de RPC para unirse al dominio
+# y aplicar las GPO.
+# ---------------------------------------------------------------------------
+iptables -A FORWARD -p udp -d $DC --dport 53 -j ACCEPT
+iptables -A FORWARD -p tcp -d $DC --dport 53 -j ACCEPT
+iptables -A FORWARD -p tcp -d $DC -m multiport --dports 88,389,636,445,135 -j ACCEPT
+iptables -A FORWARD -p udp -d $DC -m multiport --dports 88,389,445 -j ACCEPT
+iptables -A FORWARD -p tcp -d $DC --dport 49152:65535 -j ACCEPT
+
+# ---------------------------------------------------------------------------
+# Nota de auditoría (cap. 10 y 24): en la revisión de diciembre apareció una
+# redirección del 22022 de eth0 hacia server-dmz que rompía el esquema de dos
+# saltos del bastión. No se incluye en esta versión:
+#   iptables -t nat -A PREROUTING -i $EXT -p tcp --dport 22022 -j DNAT --to-destination 10.0.116.1:22022
+# ---------------------------------------------------------------------------
+
+exit 0

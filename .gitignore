@@ -1,0 +1,12 @@
+# Nunca subir claves, contraseñas ni certificados privados
+*.key
+*.pem
+id_ed25519*
+!*.pub
+*.passwd
+*.group
+.htpasswd
+htpasswd.users
+*.env
+dhcpd.leases*
+*.log

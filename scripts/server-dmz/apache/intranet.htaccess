@@ -1,0 +1,6 @@
+# /var/www/intranet/html/.htaccess
+AuthType Basic
+AuthName "Area Restringida - Intranet Corporativa"
+AuthBasicProvider file
+AuthUserFile /var/www/intranet/.htpasswd
+Require valid-user

@@ -1,0 +1,16 @@
+; /etc/bind/db.10.0.116 — zona inversa de la DMZ
+$ORIGIN 116.0.10.in-addr.arpa.
+$TTL 604800
+
+@   IN  SOA ns1.ibp-system.com. root.ibp-system.com. (
+            2026111901  ; Serial
+            604800      ; Refresh
+            86400       ; Retry
+            2419200     ; Expire
+            604800 )    ; Negative Cache TTL
+
+@   IN  NS  ns1.ibp-system.com.
+
+1   IN  PTR ns1.ibp-system.com.
+253 IN  PTR bastion116.ibp-system.com.
+33  IN  PTR printer.ibp-system.com.

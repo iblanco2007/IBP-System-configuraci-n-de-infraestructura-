@@ -1,0 +1,32 @@
+-- =============================================================================
+-- Orden de ejecución de los scripts de Oracle (FREEPDB1)
+-- =============================================================================
+-- Como SYSDBA (docker exec -it oracle-sgbd sqlplus / as sysdba,
+--              ALTER SESSION SET CONTAINER = FREEPDB1;)
+--   @01_tablespace_perfiles_usuario.sql
+--
+-- Como IBP_ADMIN_IVANB (sqlplus ibp_admin_ivanb@//10.0.116.1:1521/FREEPDB1)
+--   @02_tablas.sql
+--   @03_datos_prueba.sql
+--
+-- Como SYSDBA
+--   @04_roles_usuarios_sinonimos.sql
+--
+-- Con cada usuario de rol, desde otra máquina (router116)
+--   @05_pruebas_privilegios.sql
+--
+-- Automatización, como IBP_ADMIN_IVANB
+--   @P01_registro_errores.sql
+--   @P02_buscar_equipo.sql
+--   @P03_job_revisar_incidencias.sql
+--   @P04_trigger_ddl.sql
+--   @P05_trigger_validar_incidencias.sql
+--   @P06_triggers_auditoria.sql
+--   @P07_vista_instead_of.sql
+--   @P08_baja_equipo.sql
+--   @P09_pruebas_automatizacion.sql
+--
+-- Solo si hay que deshacer un error de datos, como SYSDBA
+--   @99_recuperacion_flashback.sql
+-- =============================================================================
+PROMPT Lee la cabecera de este fichero: cada bloque se ejecuta con un usuario distinto.
