@@ -1,6 +1,6 @@
 # IBP System — Configuración de infraestructura (Sitio 116)
 
-Scripts y ficheros de configuración del proyecto intermodular de **Iván Blanco Moreno**: diseño, despliegue y validación de la infraestructura completa de una pyme sobre Microsoft Hyper-V (ARM64).
+Scripts y ficheros de configuración del proyecto intermodular de **Iván Blanco Moreno** ([@iblanco2007](https://github.com/iblanco2007)): diseño, despliegue y validación de la infraestructura completa de una pyme sobre Microsoft Hyper-V (ARM64).
 
 > IBP System S.L. (`ibp-system.com`) es una empresa ficticia. Personas, cuentas y datos son ficticios; dominios e IP son internos del laboratorio. **El repositorio no contiene contraseñas ni claves privadas**: todos los scripts las piden por teclado.
 
@@ -96,3 +96,10 @@ Los ficheros se han reconstruido a partir de la memoria técnica (capturas y Ane
 ## Normas de referencia
 
 ISO/IEC 27001:2022 · ENS (RD 311/2022, categoría MEDIA) · MAGERIT v3 · CIS Controls v8.1 · NIST CSF 2.0 · ITIL 4
+
+## Autor
+
+**Iván Blanco Moreno**
+
+- GitHub: [github.com/iblanco2007](https://github.com/iblanco2007)
+- Proyecto: [IBP-System-configuraci-n-de-infraestructura-](https://github.com/iblanco2007/IBP-System-configuraci-n-de-infraestructura-)
